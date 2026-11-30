@@ -58,6 +58,15 @@ export const LIBELLE_SOURCE_LISTE = {
   ari_choisit: 'choisie par Ari',
 };
 
+// Lot 173 : une liste notée pendant les Devoirs se dit « liste des devoirs »,
+// suivie de son canal (la source `donne_en_devoir` n'en ajoute pas).
+export const LIBELLE_CANAL_DEVOIRS = {
+  photo_enfant: 'lue sur une photo',
+  voix_enfant: 'dictée à la voix',
+  clavier_enfant: 'tapée au clavier',
+  ari_choisit: 'choisie par Ari',
+};
+
 export const LIBELLE_PROVENANCE_MOT = {
   devoir: 'du devoir',
   photo: 'pris en photo',
@@ -75,7 +84,9 @@ export function resumeListe(d) {
   const l = d.liste;
   if (!l) return null;
   if (l.libre) return { titre: 'Mots saisis librement', groupes: [], note: null };
-  const source = LIBELLE_SOURCE_LISTE[l.source] || l.source;
+  const source = l.devoirs
+    ? ['liste des devoirs', LIBELLE_CANAL_DEVOIRS[l.source]].filter(Boolean).join(' · ')
+    : LIBELLE_SOURCE_LISTE[l.source] || l.source;
   const titre = [l.nom ? '« ' + l.nom + ' »' : 'Liste sans nom', source].filter(Boolean).join(' · ');
   const inconnue = l.provenance === 'inconnue' || l.mots.every((m) => !m.provenance);
   const groupes = [];

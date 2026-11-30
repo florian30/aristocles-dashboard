@@ -86,6 +86,24 @@ Deno.test('v2.6 : caractéristiques et liste groupée par provenance', () => {
   assertEquals(resumeListe(devoir).note, 'provenance déduite du devoir');
 });
 
+Deno.test('lot 173 : liste notée en Devoirs → « liste des devoirs » puis le canal ; Edge d’avant → source seule', () => {
+  const avec = (liste) => resumeListe(adapterDictee({ ...DICTEE_V26, liste: { mots: [{ mot: 'école', provenance: null }], ...liste } })).titre;
+  assertEquals(avec({ nom: 'Devoirs du lundi', source: 'voix_enfant', devoirs: true }),
+    '« Devoirs du lundi » · liste des devoirs · dictée à la voix');
+  assertEquals(avec({ nom: 'Devoirs du lundi', source: 'photo_enfant', devoirs: true }),
+    '« Devoirs du lundi » · liste des devoirs · lue sur une photo');
+  assertEquals(avec({ nom: 'Devoirs du lundi', source: 'clavier_enfant', devoirs: true }),
+    '« Devoirs du lundi » · liste des devoirs · tapée au clavier');
+  assertEquals(avec({ nom: 'Devoirs du mardi', source: 'donne_en_devoir', devoirs: true }),
+    '« Devoirs du mardi » · liste des devoirs');
+  // Hors Devoirs, ou Edge sans le champ : libellé d'avant.
+  assertEquals(avec({ nom: 'Mes mots', source: 'voix_enfant', devoirs: false }),
+    '« Mes mots » · dictée à la voix par l’enfant');
+  assertEquals(avec({ nom: 'Mes mots', source: 'voix_enfant' }),
+    '« Mes mots » · dictée à la voix par l’enfant');
+  assertEquals(adapterDictee({ ...DICTEE_V26, liste: { source: 'voix_enfant', devoirs: 'oui', mots: [] } }).liste.devoirs, false);
+});
+
 Deno.test('v2.6 : mots douteux — libellés lisibles, deux origines', () => {
   const [infirme, conteste, confirme] = adapterDictee(DICTEE_V26).fautesDouteuses.map(ligneDouteuse);
   assertEquals(infirme, { mot: 'gris', origine: { label: 'Ari a douté', cls: 'is-info' }, lu: 'Ari a lu « grie » (sûr à 48 %)',
