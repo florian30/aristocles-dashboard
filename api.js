@@ -433,14 +433,17 @@ const texteOuNull = (v) => (typeof v === 'string' && v ? v : null);
 
 // Liste de mots d'une dictée (v2.6). Champ absent (Edge d'avant) → null,
 // rien d'affiché ; `liste: null` → dictée « mots libres » (libre: true).
+// `devoirs` (lot 173) : la liste a été notée pendant les Devoirs ; absent
+// (Edge d'avant) → false.
 function adapterListeDictee(d) {
   if (!('liste' in d)) return null;
   const l = d.liste;
-  if (!l || typeof l !== 'object') return { libre: true, nom: null, source: null, provenance: null, mots: [] };
+  if (!l || typeof l !== 'object') return { libre: true, nom: null, source: null, devoirs: false, provenance: null, mots: [] };
   return {
     libre: false,
     nom: texteOuNull(l.nom),
     source: texteOuNull(l.source),
+    devoirs: l.devoirs === true,
     provenance: texteOuNull(l.provenance),
     mots: Array.isArray(l.mots)
       ? l.mots.filter((m) => m && typeof m.mot === 'string').map((m) => ({ mot: m.mot, provenance: texteOuNull(m.provenance) }))
