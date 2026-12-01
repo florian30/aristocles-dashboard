@@ -56,6 +56,11 @@
      JAMAIS mis en cache (URLs signées d'1 h)
    reecouteEvaluer(env, params) → { priseId, verdict, bonTexte,
      commentaire, evalueLe } (§ 2.19, écriture, hors cache)
+   veriteListe(env, params) → voir adapterVeriteListe (ui/verite.js,
+     contrat vérité des dictées § 4 : dictées à juger puis jugées, page
+     par page), JAMAIS mis en cache (URLs signées d'1 h des photos)
+   veriteEvaluer(env, params) → { dictationId, statut, raison,
+     commentaire, evalueLe, ecarts } (§ 5, écriture, hors cache)
    console.* → Edge `notifs_console` (rubrique Messages), JAMAIS en
      cache : écritures, envois, et des lectures qui doivent être fraîches.
      Formes de l'Edge rendues telles quelles (snake_case), complétées des
@@ -72,6 +77,7 @@ import { adapterLlm } from './ui/unites.js';
 import { adapterTourDeroule } from './ui/deroule.js';
 import { adapterReponsesExercices } from './ui/reponses.js';
 import { adapterEvaluation, adapterReecouteListe } from './ui/reecoute.js';
+import { adapterVerite, adapterVeriteListe } from './ui/verite.js';
 
 export class ApiError extends Error {
   constructor(message, status, donnees = null) {
@@ -1227,6 +1233,16 @@ export function creerApi({ transport, cache = creerCache() }) {
     async reecouteEvaluer(env, params, options = {}) {
       const r = await transport(env, 'reecoute_evaluer', params, options);
       return { priseId: r.prise_id || params.prise_id, ...adapterEvaluation(r) };
+    },
+    // Hors cache : les photos des copies expirent en 1 h (`expireLe`).
+    async veriteListe(env, params, options = {}) {
+      return adapterVeriteListe(await transport(env, 'verite_liste', params, options));
+    },
+    // Écriture : remplace tout le verdict de la dictée. 409 propagé
+    // (`ari_faults_changed` : recharger puis rejouer).
+    async veriteEvaluer(env, params, options = {}) {
+      const r = await transport(env, 'verite_evaluer', params, options);
+      return { dictationId: r.dictation_id || params.dictation_id, ...adapterVerite(r) };
     },
     console: creerConsole(transport),
     viderCache(env) {

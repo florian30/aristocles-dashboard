@@ -14,6 +14,7 @@ import { photo } from './photo.js';
 import { photos_seance } from './photos_seance.js';
 import { questions_ari } from './questions_ari.js';
 import { creerReecouteMock } from './reecoute.js';
+import { creerVeriteMock } from './verite.js';
 import { creerRetoursMock } from './retours.js';
 import { sante } from './sante.js';
 import { session } from './session.js';
@@ -41,8 +42,9 @@ function attendre(ms, signal) {
 export function transportMock({
   estConnecte, estAutorise, delaiMs = 250, console: consoleMock = creerConsoleMock(), retours: retoursMock = creerRetoursMock(),
   reecoute: reecouteMock = creerReecouteMock(),
+  verite: veriteMock = creerVeriteMock(),
 }) {
-  const actions = { ...ACTIONS, ...retoursMock, ...reecouteMock };
+  const actions = { ...ACTIONS, ...retoursMock, ...reecouteMock, ...veriteMock };
   return async (env, action, params = {}, { signal, edge = 'dashboard' } = {}) => {
     await attendre(delaiMs, signal);
     if (!estConnecte(env)) throw new ApiError('Jeton absent ou invalide.', 401);
