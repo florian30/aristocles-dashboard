@@ -4,7 +4,8 @@
    séances (sans échange masquées sauf `sans_echange=1`), photos de
    devoirs en miniatures par séance, maîtrise par notion
    (état courant), devoirs, dictées, questions à Ari (un jour à la
-   fois, hors période : ui/questions-ari.js), bilans et conversations parent,
+   fois, hors période : ui/questions-ari.js), bilans et conversations
+   « Parler à Ari », questions au coach « Demandez à Ari » (ui/coach.js),
    mémoire, écrans consultés, versions d'app.
    Tout contenu serveur (messages parent, sorties IA) passe par
    textContent.
@@ -31,6 +32,7 @@ import { periodeDepuisQuery } from '../ui/periode.js';
 import { estAnnulation } from '../api.js';
 import { boutonPhoto, creerLotPhotos, galeriePhotos } from '../ui/photo.js';
 import { sectionQuestionsAri } from '../ui/questions-ari.js';
+import { listeConversationsCoach } from '../ui/coach.js';
 import { avecSansEchange, bandeauSansEchange, puceSansEchange } from '../ui/sans-echange.js';
 import { etoiles } from './familles.js';
 
@@ -66,7 +68,9 @@ export async function rendre({ route, api, signal }) {
     section('Questions à Ari', null, sectionQuestionsAri({ api, route, prenom: id.prenom, signal }),
       'Le mot à mot de « Pose-moi des questions », un jour à la fois (hier par défaut, hors période). La voix de la question est gardée 30 jours. Jamais montré aux parents.'),
     section('Bilans parent', fiche.bilans.length, listeBilans(fiche.bilans)),
-    section('Conversations parent', fiche.conversationsParent.length, listeConversations(fiche.conversationsParent, id.prenom)),
+    section('Conversations « Parler à Ari »', fiche.conversationsParent.length, listeConversations(fiche.conversationsParent, id.prenom),
+      'Le parent discute d’un bilan de ' + id.prenom + '.'),
+    sectionQuestionsCoach(fiche, env, id.prenom),
     section('Mémoire', null, blocMemoire(fiche.memoire), 'Profil extrait par l’IA au fil des séances (état courant).'),
     section('Écrans consultés', fiche.ecrans.length, tableEcrans(fiche.ecrans), 'D’après le journal d’usage : écrans hors séance.'),
     section('Versions d’app', null, tableVersions(fiche.versions, { vide: 'Aucun lancement sur la période.' })),
@@ -313,6 +317,20 @@ function listeConversations(conversations, prenom) {
     liste.append(repliable({ classe: 'fil-card', entete: [titre], contenu: [corps] }));
   }
   return liste;
+}
+
+// Questions au coach « Demandez à Ari » qui nomment cet enfant (contrat
+// v2.18 § 2.7). Celles sans enfant ne sont que dans la vue du coach.
+function sectionQuestionsCoach(fiche, env, prenom) {
+  const lienCoach = lien(construireHash({ env, vue: 'coach', query: fiche.identite.parentId ? { parent: fiche.identite.parentId } : {} }), null, 'Voir tout le compte dans « Demandez à Ari »');
+  const explication = el('p', 'bloc-explication');
+  explication.append(el('span', null, 'Les questions du parent au coach qui nomment ' + prenom + ', en entier. '), lienCoach);
+  const contenu = fiche.conversationsCoach == null
+    ? vide('Pas encore disponible sur ' + env + ' (Edge à mettre à jour).')
+    : listeConversationsCoach(fiche.conversationsCoach, { vide: 'Aucune question au coach sur ' + prenom + ' pendant la période.' });
+  const bloc = section('Questions au coach', fiche.conversationsCoach == null ? null : fiche.conversationsCoach.length, contenu);
+  bloc.querySelector('.section-title').after(explication);
+  return bloc;
 }
 
 // ---------- Mémoire, écrans ----------

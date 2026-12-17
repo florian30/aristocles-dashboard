@@ -9,6 +9,7 @@ import { aujourdhuiParis, debutJourParisMs, decalerJour, jourParis } from '../ui
 import { ACQUISITIONS, CHILDREN, SESSIONS } from './donnees.js';
 import { devoirBrut, dicteeBrute, photosSeance } from './fil.js';
 import { resumeSeance } from './journee.js';
+import { conversationsCoachDe } from './coach.js';
 import { dansPlage, ecarteInternes, ecarteSansEchange, estInterne } from './outils.js';
 
 // childId → [genre, créé il y a N jours, parent_id, e-mail parent]
@@ -172,6 +173,7 @@ export function enfant(params = {}) {
     dictees: miennes.map(({ s }) => dicteeBrute(s)).filter(Boolean),
     bilans: bilansEnfant,
     conversations_parent: conversations(c, bilansEnfant),
+    conversations_coach: conversationsCoachDe(c.id, params),
     memory_profile: memoire(c, miennes),
     ecrans: miennes.length
       ? [

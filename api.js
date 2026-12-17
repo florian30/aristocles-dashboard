@@ -19,7 +19,7 @@
      `avec_sans_echange: true`) ; `sansEchange` est leur nombre dans la
      plage, null si l'Edge de l'environnement ne le renvoie pas encore.
    Comptes de test internes (contrat v2.8 § 1.10) : session, journee,
-     apercu, sante, enfants et retours reçoivent `avec_internes: true` si
+     apercu, sante, enfants, retours et coach reçoivent `avec_internes: true` si
      options.avecInternes ; sinon rien n'est posé (une Edge d'avant le
      paramètre l'ignore, celle d'après écarte les internes par défaut).
      `enfant` n'écarte pas : la fiche dit `identite.compteInterne`.
@@ -46,6 +46,9 @@
      série par jour, lignes de la vue ; `jours` entier 1..92)
    retours(env, {from?, to?, statut?}) → voir adapterRetours (page Retours ;
      compteurs sur toute la fenêtre, 92 derniers jours par défaut)
+   coach(env, from?, to?) → voir adapterCoach (ui/coach.js, « Demandez à
+     Ari », contrat v2.18 § 2.22 : par compte parent, compteurs du mois,
+     conversations avec ou sans enfant ; `avec_internes` comme retours)
    retour(env, retourId) → voir adapterRetour ou null, JAMAIS mis en cache
      (URL signée d'1 h de la capture)
    retourStatut(env, retourId, statut, refRegistre?) → { id, statut,
@@ -78,6 +81,7 @@ import { adapterTourDeroule } from './ui/deroule.js';
 import { adapterReponsesExercices } from './ui/reponses.js';
 import { adapterEvaluation, adapterReecouteListe } from './ui/reecoute.js';
 import { adapterVerite, adapterVeriteListe } from './ui/verite.js';
+import { adapterCoach, adapterConversationCoach } from './ui/coach.js';
 
 export class ApiError extends Error {
   constructor(message, status, donnees = null) {
@@ -734,6 +738,9 @@ export function adapterEnfant(data) {
       creeAt: c.cree_at || null,
       majAt: c.maj_at || null,
     })),
+    // Contrat v2.18 § 2.7 : questions du parent au coach qui nomment cet
+    // enfant. Absent (Edge d'avant le lot T1) → null, distinct de [].
+    conversationsCoach: Array.isArray(data.conversations_coach) ? data.conversations_coach.map(adapterConversationCoach) : null,
     memoire: m
       ? {
         intelligencesEmergentes: m.intelligences_emergentes ?? null,
@@ -1206,6 +1213,13 @@ export function creerApi({ transport, cache = creerCache() }) {
       const params = plageOptionnelle(from, to);
       if (statut) params.statut = statut;
       return adapterRetours(await appeler(env, 'retours', ...usage(params, options)));
+    },
+    // « Demandez à Ari » (contrat v2.18 § 2.22) : en cache (5 min).
+    // Plage optionnelle (fenêtre des conversations seulement ; les
+    // compteurs sont ceux du mois de Paris) ; options.avecInternes →
+    // `avec_internes: true` (§ 1.10).
+    async coach(env, from, to, options) {
+      return adapterCoach(await appeler(env, 'coach', ...usage(plageOptionnelle(from, to), options)));
     },
     // Hors cache : la capture est une URL signée d'1 h.
     async retour(env, retourId, options = {}) {

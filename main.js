@@ -14,6 +14,7 @@ import { el, etatChargement, etatErreur, lien } from './ui/dom.js';
 import { etatInternes, queryDeSection } from './ui/internes.js';
 import { hierParis } from './ui/paris.js';
 import * as vueApercu from './vues/apercu.js';
+import * as vueCoach from './vues/coach.js';
 import * as vueConnexion from './vues/connexion.js';
 import * as vueEnfant from './vues/enfant.js';
 import * as vueFamilles from './vues/familles.js';
@@ -47,6 +48,7 @@ const NAVIGATION = [
   { vue: 'incidents', libelle: 'Incidents' },
   { vue: 'messages', libelle: 'Messages' },
   { vue: 'retours', libelle: 'Retours' },
+  { vue: 'coach', libelle: 'Coach' },
   { vue: 'reecoute', libelle: 'Réécoute' },
   { vue: 'verite', libelle: 'Dictées' },
 ];
@@ -68,7 +70,7 @@ let internesActif = false; // interrupteur « Comptes de test internes » (ui/in
 function vuePour(route) {
   if (route.vue === 'seances') return route.generationId ? vueTour : route.sessionId ? vueSeance : vueSeances;
   if (route.vue === 'familles' && route.childId) return vueEnfant;
-  return { veille: vueVeille, apercu: vueApercu, familles: vueFamilles, sante: vueSante, incidents: vueIncidents, messages: vueMessages, retours: vueRetours, reecoute: vueReecoute, verite: vueVerite }[route.vue];
+  return { veille: vueVeille, apercu: vueApercu, familles: vueFamilles, sante: vueSante, incidents: vueIncidents, messages: vueMessages, retours: vueRetours, reecoute: vueReecoute, verite: vueVerite, coach: vueCoach }[route.vue];
 }
 
 // ---------- Rendu d'une route ----------
