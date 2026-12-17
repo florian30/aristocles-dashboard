@@ -7,6 +7,7 @@
 
 import { ApiError } from '../api.js';
 import { apercu } from './apercu.js';
+import { coach } from './coach.js';
 import { creerConsoleMock } from './console.js';
 import { enfant, enfants } from './familles.js';
 import { journee } from './journee.js';
@@ -24,7 +25,7 @@ import { veille } from './veille.js';
 import { voix_seance } from './voix_seance.js';
 
 // `stats` n'existe plus côté front : une action inconnue répond 400.
-const ACTIONS = { session, session_detail, journee, apercu, sante, enfants, enfant, tour, photo, photos_seance, veille, voix_seance, questions_ari };
+const ACTIONS = { session, session_detail, journee, apercu, sante, enfants, enfant, tour, photo, photos_seance, veille, voix_seance, questions_ari, coach };
 
 function attendre(ms, signal) {
   return new Promise((resoudre, rejeter) => {
@@ -52,7 +53,9 @@ export function transportMock({
     const table = edge === 'notifs_console' ? consoleMock : actions;
     const handler = Object.hasOwn(table, action) ? table[action] : null;
     if (!handler) throw new ApiError('Action inconnue : ' + action, 400);
-    const donnees = handler(params); // un handler peut lever sa propre ApiError
+    // Seul `coach` lit l'env (dev = socle absent, en démo) ; les autres
+    // handlers ne reçoivent que les params (questions_ari a un 2e argument à lui).
+    const donnees = action === 'coach' ? handler(params, env) : handler(params); // un handler peut lever sa propre ApiError
     if (donnees === undefined) throw new ApiError('Introuvable.', 404);
     return donnees;
   };
